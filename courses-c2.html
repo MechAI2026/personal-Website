@@ -1076,7 +1076,7 @@ var STUDENTS = [
       body: JSON.stringify({
         email: email,
         create_user: false,
-        options: { emailRedirectTo: REDIRECT }
+        redirect_to: REDIRECT
       })
     })
     .then(function (r) {

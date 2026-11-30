@@ -941,7 +941,7 @@ var STUDENTS = [{"prog":"BME","reg":"25BME0031","name":"S VARUN","school":"SMEC"
 (function () {
   var ALLOWED  = 'sharancm2009@gmail.com';
   var SS_KEY   = 'admin_jwt_bamee402';
-  var REDIRECT = 'https://sharanchandran.com/courses.html';
+  var REDIRECT = 'https://sharanchandran.com/courses.html?admin';
 
   /* ── 1a. Check for magic-link redirect via hash fragment (Supabase implicit flow) ── */
   var hashParams = {};
@@ -1010,7 +1010,7 @@ var STUDENTS = [{"prog":"BME","reg":"25BME0031","name":"S VARUN","school":"SMEC"
       body: JSON.stringify({
         email: email,
         create_user: false,
-        options: { emailRedirectTo: REDIRECT }
+        redirect_to: REDIRECT
       })
     })
     .then(function (r) {
