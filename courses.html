@@ -941,9 +941,9 @@ var STUDENTS = [{"prog":"BME","reg":"25BME0031","name":"S VARUN","school":"SMEC"
 (function () {
   var ALLOWED  = 'sharancm2009@gmail.com';
   var SS_KEY   = 'admin_jwt_bamee402';
-  var REDIRECT = 'https://sharanchandran.com/courses.html?admin';
+  var REDIRECT = 'https://sharanchandran.com/courses.html';
 
-  /* ── 1. Check for magic-link redirect (hash token from Supabase) ── */
+  /* ── 1a. Check for magic-link redirect via hash fragment (Supabase implicit flow) ── */
   var hashParams = {};
   window.location.hash.substring(1).split('&').forEach(function (pair) {
     var kv = pair.split('=');
@@ -957,7 +957,18 @@ var STUDENTS = [{"prog":"BME","reg":"25BME0031","name":"S VARUN","school":"SMEC"
     return; /* skip overlay entirely */
   }
 
-  if (window.location.search.indexOf('admin') === -1) return;
+  /* ── 1b. Check for magic-link redirect via query param (Supabase PKCE flow) ── */
+  var urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('access_token')) {
+    var jwt = urlParams.get('access_token');
+    sessionStorage.setItem(SS_KEY, jwt);
+    history.replaceState(null, '', window.location.pathname + '?admin');
+    _showPanels(jwt);
+    return;
+  }
+
+  if (window.location.search.indexOf('admin') === -1 &&
+      window.location.hash.indexOf('access_token') === -1) return;
 
   var stored = sessionStorage.getItem(SS_KEY);
   var step1  = document.getElementById('auth-step1');
