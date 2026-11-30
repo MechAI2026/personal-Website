@@ -614,16 +614,19 @@ footer a:hover{color:#fff}
       <button class="btn-auth" id="btn-send-otp">Send Login Code →</button>
       <div class="auth-status" id="auth-s1"></div>
     </div>
-    <!-- Step 2: magic link sent -->
+    <!-- Step 2: enter 6-digit OTP code -->
     <div id="auth-step2" style="display:none">
-      <div style="text-align:center;padding:1rem 0">
-        <div style="font-size:2.5rem;margin-bottom:.6rem">✉️</div>
-        <p style="font-size:1rem;font-weight:600;color:#111827;margin:0 0 .4rem">Check your email</p>
-        <p style="font-size:.85rem;color:#6b7280;margin:0 0 1.2rem;line-height:1.5">
-          A sign-in link was sent to <strong>sharancm2009@gmail.com</strong>.<br>
-          Click <strong>"Sign in"</strong> in that email — this page will log you in automatically.</p>
-        <p style="font-size:.78rem;color:#9ca3af">Link expires in 60 minutes. Check your spam folder if you don't see it.</p>
+      <div style="text-align:center;padding:.6rem 0 .8rem">
+        <div style="font-size:2.2rem;margin-bottom:.4rem">✉️</div>
+        <p style="font-size:.95rem;font-weight:600;color:#111827;margin:0 0 .3rem">Check your email</p>
+        <p style="font-size:.82rem;color:#6b7280;margin:0 0 1rem;line-height:1.5">
+          A 6-digit code was sent to <strong id="auth-email-display"></strong>.<br>Enter it below to sign in.</p>
       </div>
+      <label class="auth-label" for="auth-otp-input">6-Digit Code</label>
+      <input class="auth-input" type="text" id="auth-otp-input"
+        placeholder="123456" maxlength="6" inputmode="numeric"
+        style="letter-spacing:.3em;font-size:1.3rem;text-align:center;font-weight:700">
+      <button class="btn-auth" id="btn-verify-otp">Verify Code →</button>
       <div class="auth-status" id="auth-s2"></div>
       <button class="auth-back" id="btn-auth-back">← Use a different email</button>
     </div>
@@ -993,7 +996,7 @@ var STUDENTS = [{"prog":"BME","reg":"25BME0031","name":"S VARUN","school":"SMEC"
     _openOverlay();
   }
 
-  /* ── 3. Send magic link ── */
+  /* ── 3. Send OTP code ── */
   document.getElementById('btn-send-otp').addEventListener('click', function () {
     var email = emailIn.value.trim().toLowerCase();
     if (!email) { s1.textContent='Enter your email.'; s1.className='auth-status err'; return; }
@@ -1001,26 +1004,25 @@ var STUDENTS = [{"prog":"BME","reg":"25BME0031","name":"S VARUN","school":"SMEC"
       s1.textContent='❌ This email is not authorised to manage this course.';
       s1.className='auth-status err'; return;
     }
-    s1.textContent='Sending link…'; s1.className='auth-status';
+    s1.textContent='Sending code…'; s1.className='auth-status';
     this.disabled = true;
 
     fetch(SB_URL + '/auth/v1/otp', {
       method: 'POST',
       headers: { 'apikey': SB_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        email: email,
-        create_user: false,
-        redirect_to: REDIRECT
-      })
+      body: JSON.stringify({ email: email, create_user: false })
     })
     .then(function (r) {
       if (!r.ok) return r.json().then(function (e) {
-        throw new Error(e.msg || e.error_description || ('HTTP ' + r.status));
+        throw new Error(e.msg || e.error_description || e.message || ('HTTP ' + r.status));
       });
+      document.getElementById('auth-email-display').textContent = email;
+      document.getElementById('auth-otp-input').value = '';
       step1.style.display = 'none';
       step2.style.display = '';
       s2.textContent = '';
       s2.className = 'auth-status';
+      setTimeout(function(){ document.getElementById('auth-otp-input').focus(); }, 100);
     })
     .catch(function (e) {
       s1.textContent = '❌ ' + e.message;
@@ -1029,7 +1031,42 @@ var STUDENTS = [{"prog":"BME","reg":"25BME0031","name":"S VARUN","school":"SMEC"
     });
   });
 
-  /* ── 4. Back button ── */
+  /* ── 4. Verify OTP code ── */
+  function _doVerify() {
+    var email = emailIn.value.trim().toLowerCase();
+    var code  = document.getElementById('auth-otp-input').value.trim();
+    var btn   = document.getElementById('btn-verify-otp');
+    if (!code || code.length < 6) { s2.textContent='Enter the 6-digit code from your email.'; s2.className='auth-status err'; return; }
+    s2.textContent='Verifying…'; s2.className='auth-status';
+    btn.disabled = true;
+
+    fetch(SB_URL + '/auth/v1/verify', {
+      method: 'POST',
+      headers: { 'apikey': SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type: 'email', email: email, token: code })
+    })
+    .then(function (r) { return r.json().then(function(d){ return {ok:r.ok, data:d}; }); })
+    .then(function (res) {
+      if (!res.ok || !res.data.access_token) {
+        throw new Error(res.data.msg || res.data.error_description || res.data.message || 'Invalid or expired code.');
+      }
+      var jwt = res.data.access_token;
+      sessionStorage.setItem(SS_KEY, jwt);
+      history.replaceState(null, '', window.location.pathname + '?admin');
+      _showPanels(jwt);
+    })
+    .catch(function (e) {
+      s2.textContent = '❌ ' + e.message;
+      s2.className = 'auth-status err';
+      btn.disabled = false;
+    });
+  }
+  document.getElementById('btn-verify-otp').addEventListener('click', _doVerify);
+  document.getElementById('auth-otp-input').addEventListener('keydown', function(e){
+    if (e.key === 'Enter') _doVerify();
+  });
+
+  /* ── 5. Back button ── */
   document.getElementById('btn-auth-back').addEventListener('click', function () {
     step2.style.display = 'none';
     step1.style.display = '';
