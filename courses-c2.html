@@ -119,7 +119,7 @@ header{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;
 .instr-box{background:#fff;border-radius:var(--r);border:1px solid var(--border);padding:1.5rem 2rem}
 .instr-box h3{font-size:1.1rem;color:var(--navy);margin-bottom:.8rem;
   display:flex;align-items:center;gap:.5rem}
-.instr-content{color:var(--text);font-size:.94rem;line-height:1.75}
+.instr-content{color:var(--text);font-size:.93rem;line-height:1.75}
 .instr-content h2,.instr-content h3,.instr-content h4{color:var(--navy);margin:1rem 0 .4rem}
 .instr-content ul,.instr-content ol{padding-left:1.4rem;margin:.4rem 0}
 .instr-content li{margin-bottom:.25rem}
@@ -324,12 +324,12 @@ tbody td{padding:.6rem 1rem;vertical-align:middle}
 
 /* ===== SKELETON ===== */
 @keyframes shimmer{0%{background-position:-400px 0}100%{background-position:400px 0}}
-.ske{background:linear-gradient(90deg,#e9e5de 25%,#f1ede7 50%,#e9e5de 75%);
+.skel{background:linear-gradient(90deg,#e9e5de 25%,#f1ede7 50%,#e9e5de 75%);
   background-size:800px 100%;animation:shimmer 1.6s infinite;border-radius:var(--r)}
 
 /* ===== EMPTY STATE ===== */
 .empty-panel{text-align:center;padding:3rem 1rem;color:var(--muted)}
- .empty-panel h3{font-size:1rem;color:var(--navy);margin-bottom:.3rem}
+.empty-panel h3{font-size:1rem;color:var(--navy);margin-bottom:.3rem}
 
 /* ===== FOOTER ===== */
 footer{background:var(--navy);color:rgba(255,255,255,.5);text-align:center;
@@ -774,7 +774,7 @@ var STUDENTS = [
   {"reg":"25BME0121","name":"SIVA KUMAR R","cgpa":7.09},
   {"reg":"25BME0126","name":"AYUSH RAI","cgpa":7.47},
   {"reg":"25BME0131","name":"VIHAAN RAHUL NIWATHE","cgpa":7.33},
-  {"reg":"25BME0132","name":"MOESHAN CHINTAMANI","cgpa":7.71},
+  {"reg":"25BME0132","name":"SOHONI ESHAAN CHINTAMANI","cgpa":7.71},
   {"reg":"25BME0154","name":"ANSHUL PRAKASH","cgpa":8.33},
   {"reg":"25BME0157","name":"SANJANA VISHWANATH","cgpa":7.8},
   {"reg":"25BME0159","name":"DRISHTI CHAUHAN","cgpa":7.49},
@@ -815,7 +815,7 @@ var STUDENTS = [
   {"reg":"25BME0371","name":"HOSKALLE SIDDHARTH SACHIN","cgpa":8.06},
   {"reg":"25BME0381","name":"ABHRAJIT MISRA","cgpa":7.45},
   {"reg":"25BME0383","name":"YASHWANT PRATAP","cgpa":7.73},
-  {"reg":"25BME0393","name":"MARATHE VEDANT","cgpa":6.53},
+  {"reg":"25BME0393","name":"SWASTIK NASKAR","cgpa":6.53},
   {"reg":"25BME0396","name":"KRISH SHARAWAT","cgpa":8.43},
   {"reg":"25BME0403","name":"GAUTHAM GANESAN","cgpa":6.16},
   {"reg":"25BME0406","name":"ADURU ASWIN KUMAR","cgpa":7.1},
@@ -1311,7 +1311,82 @@ var STUDENTS = [
 function toggleAnn(header) {
   header.closest('.ann-card').classList.toggle('open');
 }
-Reg No." required></div>' +
+
+/* ================================================================
+   PROJECT REGISTRATION MODAL (inline, feeds same `projects` table)
+   ================================================================ */
+var currentAnnId    = null;
+var currentAnnTitle = '';
+var pifMemberCount  = 1;
+
+function openProjModal(btn) {
+  currentAnnId    = btn.dataset.annId;
+  currentAnnTitle = decodeURIComponent(btn.dataset.annTitle);
+  document.getElementById('proj-modal-ann-title').textContent = 'For: ' + currentAnnTitle;
+  renderProjForm();
+  var ov = document.getElementById('proj-overlay');
+  var mo = document.getElementById('proj-modal-inner');
+  ov.style.pointerEvents = 'auto';
+  ov.style.opacity = '1';
+  mo.style.transform = 'translateY(0) scale(1)';
+  document.body.style.overflow = 'hidden';
+  pifMemberCount = 1;
+}
+
+function closeProjModal() {
+  var ov = document.getElementById('proj-overlay');
+  var mo = document.getElementById('proj-modal-inner');
+  ov.style.opacity = '0';
+  ov.style.pointerEvents = 'none';
+  mo.style.transform = 'translateY(30px) scale(.97)';
+  document.body.style.overflow = '';
+}
+
+document.getElementById('proj-modal-close2').addEventListener('click', closeProjModal);
+document.getElementById('proj-overlay').addEventListener('click', function (e) {
+  if (e.target === this) closeProjModal();
+});
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeProjModal(); });
+
+function renderProjForm() {
+  var body = document.getElementById('proj-modal-body2');
+  body.innerHTML = '' +
+  '<form id="pif-form" novalidate>' +
+  /* Row 1 */
+  '<div class="pif-row">' +
+    '<div><label class="pif-label">Semester <span class="req">*</span></label>' +
+    '<select class="pif-select" id="pif-semester" required>' +
+    '<option value="">Select</option><option>Fall</option><option>Winter</option></select></div>' +
+    '<div><label class="pif-label">Year <span class="req">*</span></label>' +
+    '<select class="pif-select" id="pif-year" required>' +
+    '<option value="">Select</option><option>2024</option><option>2025</option><option>2026</option><option>2027</option></select></div>' +
+  '</div>' +
+  /* Row 2 */
+  '<div class="pif-row">' +
+    '<div><label class="pif-label">Duration <span class="req">*</span></label>' +
+    '<select class="pif-select" id="pif-duration" required>' +
+    '<option value="">Select</option><option>6 months</option><option>1 year</option></select></div>' +
+    '<div><label class="pif-label">Project Type <span class="req">*</span></label>' +
+    '<select class="pif-select" id="pif-type" required onchange="togglePifOther(this)">' +
+    '<option value="">Select</option>' +
+    '<option>Capstone Project</option><option>7th Semester Project</option>' +
+    '<option>Innovative Design Project</option><option>Multidisciplinary Project</option>' +
+    '<option>Research Project</option><option>MTech Project</option>' +
+    '<option>PhD Research</option><option value="Other">Other</option>' +
+    '</select>' +
+    '<div id="pif-type-other-wrap" style="display:none;margin-top:.4rem">' +
+    '<input class="pif-input" id="pif-type-other" placeholder="Specify type…" maxlength="100"></div>' +
+    '</div>' +
+  '</div>' +
+  /* Title */
+  '<div class="pif-row full"><div><label class="pif-label">Project Title <span class="req">*</span></label>' +
+  '<input class="pif-input" id="pif-title" type="text" placeholder="Full project title" required></div></div>' +
+  /* Members */
+  '<label class="pif-label" style="margin-bottom:.4rem;display:block">Team Members <span class="req">*</span></label>' +
+  '<div class="member-rows" id="pif-members-wrap">' +
+    '<div class="member-row-pif">' +
+      '<div><input class="pif-input" id="pif-m1-name" placeholder="Name" required></div>' +
+      '<div><input class="pif-input" id="pif-m1-reg"  placeholder="Reg No." required></div>' +
     '</div>' +
   '</div>' +
   '<button type="button" class="btn-add-member-pif" onclick="addPifMember()">+ Add Member</button>' +
